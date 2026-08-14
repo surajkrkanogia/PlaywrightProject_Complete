@@ -7,8 +7,9 @@
     "test": "cucumber-js --config cucumber.js",
     "test:tagged": "cucumber-js --config cucumber.js --tags",
     "report": "node src/support/generate-report.js",
-    "test:report": "npm run test; npm run report",
-    "install:browsers": "playwright install --with-deps chromium"
+    "test:report": "npm run test && npm run report",
+    "install:browsers": "playwright install --with-deps chromium",
+    "build": "tsc"
   },
   "keywords": [
     "playwright",
