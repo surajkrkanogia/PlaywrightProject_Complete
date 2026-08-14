@@ -1,0 +1,35 @@
+{
+  "name": "pw-cucumber-e2e",
+  "version": "1.0.0",
+  "description": "Sample E2E automation framework: Playwright + TypeScript + Cucumber BDD + HTML reporting",
+  "scripts": {
+    "pretest": "rimraf reports test-results && mkdir reports test-results\\screenshots",
+    "test": "cucumber-js --config cucumber.js",
+    "test:tagged": "cucumber-js --config cucumber.js --tags",
+    "report": "node src/support/generate-report.js",
+    "test:report": "npm run test; npm run report",
+    "install:browsers": "playwright install --with-deps chromium"
+  },
+  "keywords": [
+    "playwright",
+    "cucumber",
+    "typescript",
+    "bdd",
+    "e2e"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@cucumber/cucumber": "^10.9.0",
+    "@playwright/test": "^1.47.0",
+    "@types/node": "^20.19.43",
+    "multiple-cucumber-html-reporter": "^3.7.1",
+    "playwright": "^1.47.0",
+    "rimraf": "^5.0.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.4"
+  },
+  "dependencies": {
+    "chromium": "^3.0.3"
+  }
+}
