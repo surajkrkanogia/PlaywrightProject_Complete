@@ -6,8 +6,9 @@ let browser: Browser;
 
 // Runs once before any scenario starts.
 BeforeAll(async function () {
-  const headless = process.env.HEADLESS == 'false'; // default true, set HEADLESS=false to watch it run
-  browser = await chromium.launch({ headless, slowMo: headless ? 0 : 100 });
+  browser = await chromium.launch({
+    headless: true,
+  });
 });
 
 // Runs before every scenario: fresh, isolated browser context + page.
