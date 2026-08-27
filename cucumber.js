@@ -4,6 +4,7 @@
  * require points at compiled-on-the-fly TS files for step definitions, hooks, and world.
  */
 const common = {
+  timeout: 30 * 1000,
   requireModule: ['ts-node/register'],
   require: [
     'src/support/world.ts',

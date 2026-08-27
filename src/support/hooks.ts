@@ -9,7 +9,7 @@ let browser: Browser;
 // Runs once before any scenario starts.
 BeforeAll(async function () {
   browser = await chromium.launch({
-    headless: false,
+    headless: true,
   });
 });
 
