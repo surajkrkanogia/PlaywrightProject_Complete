@@ -10,6 +10,8 @@ export class CustomWorld extends World {
   browser!: Browser;
   context!: BrowserContext;
   page!: Page;
+  accountEmail = '';
+  accountPassword = '';
 
   constructor(options: IWorldOptions) {
     super(options);

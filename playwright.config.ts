@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+export const baseURL = 'https://practicetestautomation.com';
+
 export default defineConfig({
   testDir: './tests',
   timeout: 30 * 1000,
@@ -21,8 +23,8 @@ export default defineConfig({
     actionTimeout: 0,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
-    baseURL: 'http://localhost:3000'
+    video: 'on',
+    baseURL
   },
 
   // Multi-browser projects

@@ -7,6 +7,7 @@ node_modules/
 
 # Test artifacts
 playwright-report/
+test-results/videos/
 test-results/
 reports/
 html-dashboard/

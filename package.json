@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Sample E2E automation framework: Playwright + TypeScript + Cucumber BDD + HTML reporting",
   "scripts": {
-    "pretest": "rimraf reports test-results && mkdir reports test-results\\screenshots",
+    "pretest": "rimraf reports test-results && mkdir reports test-results\\screenshots test-results\\videos",
     "test": "cucumber-js --config cucumber.js",
     "test:tagged": "cucumber-js --config cucumber.js --tags",
     "report": "node src/support/generate-report.js",
