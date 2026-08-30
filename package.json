@@ -29,8 +29,5 @@
     "rimraf": "^5.0.5",
     "ts-node": "^10.9.2",
     "typescript": "^5.5.4"
-  },
-  "dependencies": {
-    "chromium": "^3.0.3"
   }
 }
