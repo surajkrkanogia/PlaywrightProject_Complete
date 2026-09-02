@@ -1,41 +1,57 @@
 # pw-cucumber-e2e
 
-A minimal, working E2E automation framework: **Playwright + TypeScript + Cucumber BDD + HTML reporting**.
+A minimal E2E automation framework using **Playwright + TypeScript + Cucumber.js** for BDD and HTML/JSON reporting.
 
-Target app: [Practice Test Automation](https://practicetestautomation.com/practice-test-login/) — a public login practice page with deterministic valid and invalid credential scenarios.
+Target app: [Practice Test Automation](https://practicetestautomation.com/practice-test-login/) — a public login practice page with valid and invalid credential scenarios.
+
+## Architecture
+
+This repository intentionally keeps **Cucumber as the test runner** and does not convert the suite to Playwright Test.
+
+The current lifecycle is:
+
+- Cucumber creates a fresh `CustomWorld` per scenario.
+- A shared fixture in `src/fixtures/base.ts` creates a fresh Playwright `Browser`, `BrowserContext`, and `Page`.
+- The `Page` is passed into page objects such as `PracticeTestLoginPage` and `PracticeTestLoggedInPage`.
+- The fixture is cleaned up in the Cucumber `After` hook so each scenario gets isolated browser state.
 
 ## Why each piece exists
 
 | Piece | Role |
 |---|---|
-| **Playwright** | Drives the actual browser (click, fill, navigate, assert) |
-| **TypeScript** | Type safety on selectors, page objects, step arguments — catches typos before runtime |
-| **Cucumber** | Parses `.feature` files (Gherkin) and maps each line to a step definition function |
-| **Page Object Model** (`src/pages`) | Isolates selectors/actions per page so a UI change means editing one file, not fifteen step definitions |
-| **World** (`src/support/world.ts`) | Per-scenario state container — holds the live `page`/`context` so steps can share them |
-| **Hooks** (`src/support/hooks.ts`) | Browser lifecycle: one browser for the whole run, a fresh isolated context per scenario, auto-screenshot on failure |
-| **multiple-cucumber-html-reporter** | Turns the raw JSON Cucumber output into a browsable pass/fail dashboard |
+| **Playwright** | Drives the browser for navigation, clicks, fills, and assertions |
+| **TypeScript** | Adds type safety for page objects and lifecycle code |
+| **Cucumber.js** | Loads Gherkin feature files and matches each scenario step to a step definition |
+| **Page Object Model** (`src/pages`) | Encapsulates UI selectors and actions for each page |
+| **World** (`src/support/world.ts`) | Holds per-scenario state, including the fixture-managed `page` and browser objects |
+| **Hooks** (`src/support/hooks.ts`) | Creates and tears down the per-scenario Playwright lifecycle |
+| **Fixture Layer** (`src/fixtures/base.ts`) | Centralizes browser/context/page creation and teardown |
+| **Reporting** | Cucumber JSON/HTML output plus Playwright HTML report config from `playwright.config.ts` |
 
 ## Folder structure
 
-```
+```text
 pw-cucumber-e2e/
 ├── features/
-│   └── practice-test-login.feature # Gherkin scenarios (business-readable)
+│   └── practice-test-login.feature
 ├── src/
-│   ├── pages/                 # Page Object Model
+│   ├── fixtures/
+│   │   └── base.ts                 # Shared browser/context/page fixture lifecycle
+│   ├── pages/
 │   │   ├── PracticeTestLoginPage.ts
 │   │   └── PracticeTestLoggedInPage.ts
 │   ├── step-definitions/
-│   │   └── practice-test-login.steps.ts # Glue between Gherkin and Playwright actions
+│   │   └── practice-test-login.steps.ts
 │   └── support/
-│       ├── world.ts           # Custom Cucumber World (shared per-scenario state)
-│       ├── hooks.ts           # Before/After/BeforeAll/AfterAll
-│       └── generate-report.js # Builds the HTML dashboard from JSON output
-├── cucumber.js                 # Cucumber config (paths, formatters)
-├── tsconfig.json
+│       ├── hooks.ts                # Before/After hooks
+│       ├── world.ts                # Custom Cucumber World
+│       └── generate-report.js      # Report generation helper
+├── cucumber.js                     # Cucumber config and paths
+├── playwright.config.ts            # Playwright config, including browser/project settings
 ├── package.json
-└── reports/                    # Generated on run (git-ignored)
+├── tsconfig.json
+├── reports/
+└── test-results/
 ```
 
 ## Setup
@@ -44,54 +60,52 @@ Requires Node.js 20+.
 
 ```bash
 npm install
-npm run install:browsers     # downloads the Chromium binary Playwright needs
+npm run install:browsers
 ```
 
 ## Run the tests
 
 ```bash
-npm test                     # runs everything headless, writes reports/cucumber-report.json + .html
+npm test
 ```
 
-The Cucumber hook currently launches Chromium in headed mode. Every Cucumber scenario records a
-WebM video in `test-results/videos/` and attaches it to the Cucumber report. The base URL is configured as
-`https://practicetestautomation.com` in `playwright.config.ts` and reused by the Cucumber browser context.
+This executes the Cucumber suite defined in `cucumber.js`, using the step definitions under `src/step-definitions` and the feature file in `features/`.
 
-Run only a subset by tag (e.g. just the smoke scenario):
+### Run a subset by tag
 
 ```bash
 npm run test:tagged "@smoke"
 ```
 
-## Generate the report dashboard
+## Report generation
 
 ```bash
-npm run report                # reads reports/cucumber-report.json, builds reports/html-dashboard/index.html
+npm run report
 ```
 
-Or do both in one shot:
+The report output is written to the `reports/` directory as generated by the Cucumber configuration.
+
+## How a scenario flows
+
+1. Cucumber reads the feature file in `features/`.
+2. A fresh `CustomWorld` is created for the scenario.
+3. `Before` runs and calls `BrowserFixture.create(...)`.
+4. The fixture creates a fresh `BrowserContext` and `Page`.
+5. Step definitions create page objects using the scenario `this.page`.
+6. Assertions run with Playwright `expect` against those page objects.
+7. `After` captures a screenshot and closes the fixture-managed browser resources.
+
+## Notes
+
+- Browser state is isolated per scenario.
+- Page objects receive the current scenario page instead of creating their own browsers.
+- The suite remains Cucumber-based and does not use Playwright Test as the runner.
+- Resource cleanup happens in the hook layer, not in the page object layer.
+
+## Useful commands
 
 ```bash
-npm run test:report
+npm run build
+npm test
+npm run report
 ```
-
-Open `reports/html-dashboard/index.html` in a browser. It shows pass/fail counts, duration per scenario, each Gherkin step with its status, and — for any failed scenario — the embedded failure screenshot (captured automatically by the `After` hook in `hooks.ts`).
-
-Scenario videos remain available as `.webm` files in `test-results/videos/` after the test run.
-
-## How a single scenario flows, end to end
-
-1. Cucumber reads `features/practice-test-login.feature`, matching each line to a function in `practice-test-login.steps.ts`.
-2. `BeforeAll` (once) launches one shared Chromium browser.
-3. `Before` (every scenario) opens a fresh `BrowserContext` + `Page` — this is what gives you test isolation without relaunching the browser each time.
-4. Steps call into `PracticeTestLoginPage` and `PracticeTestLoggedInPage`, which hold the selectors and Playwright actions.
-5. Assertions use Playwright's `expect` from `@playwright/test`.
-6. `After` (every scenario) screenshots on failure, attaches it to the report, and closes the context.
-7. `AfterAll` closes the browser.
-8. `generate-report.js` turns the raw JSON into the dashboard.
-
-## What's deliberately left out (next steps once this feels solid)
-
-- **CI wiring** (Jenkins/GitHub Actions) — trivial to add once you trust the local run: `npm ci && npm run install:browsers && npm run test:report`.
-- **Environment/config layer** — the base URL is centralized in `playwright.config.ts`; add environment-specific configuration when additional targets are introduced.
-- **Parallel execution** — Cucumber supports `--parallel <n>`; not enabled here because debugging a beginner framework is easier single-threaded first.

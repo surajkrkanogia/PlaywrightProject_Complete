@@ -29,7 +29,7 @@ Feature: Practice Test Automation login
     Then I should see the invalid username error
 
   @regression
-  Scenario Outline: I am able to navigate the clicked pages
+  Scenario Outline: I am able to navigate to the <tab> page
     When I click on the <tab> tab
     Then I should be able to view the <tab> page
     Examples:
