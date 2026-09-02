@@ -1,5 +1,6 @@
 import { Given, Then, When } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
+import practiceTestUsers from '../data/practice-test-users.json';
 import { PracticeTestLoggedInPage } from '../pages/PracticeTestLoggedInPage';
 import { PracticeTestLoginPage } from '../pages/PracticeTestLoginPage';
 import { CustomWorld } from '../support/world';
@@ -11,10 +12,10 @@ Given('I am on the Practice Test Automation login page', async function (this: C
 
 When('I log in with the valid practice credentials', async function (this: CustomWorld) {
   const loginPage = new PracticeTestLoginPage(this.page);
-  await loginPage.login(
-    process.env.PRACTICE_TEST_USERNAME ?? 'student',
-    process.env.PRACTICE_TEST_PASSWORD ?? 'Password123'
-  );
+  const username = process.env.PRACTICE_TEST_USERNAME ?? practiceTestUsers.valid.username;
+  const password = process.env.PRACTICE_TEST_PASSWORD ?? practiceTestUsers.valid.password;
+
+  await loginPage.login(username, password);
 });
 
 When(
