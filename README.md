@@ -1,4 +1,4 @@
-# pw-cucumber-e2e
+# PLaywright Automation Framework
 
 A minimal, working E2E automation framework: **Playwright + TypeScript + Cucumber BDD + HTML reporting**.
 
