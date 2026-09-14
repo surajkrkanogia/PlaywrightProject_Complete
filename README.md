@@ -1,153 +1,941 @@
-# PLaywright Automation Framework
+# Playwright Automation Framework
 
-A minimal, working E2E automation framework: **Playwright + TypeScript + Cucumber BDD + HTML reporting**.
+E2E automation framework built with:
 
-Target app: [practicetestautomation.com](https://practicetestautomation.com/practice-test-login/) — a public site built specifically for QA practice, so nothing here depends on credentials you don't have.
+- **Playwright**
+- **TypeScript**
+- **Cucumber.js / Gherkin**
+- **Page Object Model**
+- **HTML Reporting**
+- **AI Agents & Skills**
+- **Playwright MCP**
+- **GitHub MCP**
 
-## Why each piece exists
+The framework uses **Cucumber.js as the test runner**. Playwright is used for browser automation and assertions, but Playwright Test is **not** the test runner.
 
-| Piece | Role |
-| --- | --- |
-| **Playwright** | Drives the actual browser (click, fill, navigate, assert). Only Chromium is launched — `src/fixtures/base.ts` hardcodes `chromium.launch()`. |
-| **TypeScript** | Type safety on selectors, page objects, step arguments — catches typos before runtime |
-| **Cucumber** | Parses `.feature` files (Gherkin) and maps each line to a step definition function. This is the actual test runner — there is no separate Playwright Test runner in play. |
-| **Page Object Model** (`src/pages`) | Isolates selectors/actions per page so a UI change means editing one file, not fifteen step definitions |
-| **Fixture** (`src/fixtures/base.ts`) | `BrowserFixture` — launches the shared Chromium browser and hands back a `browser`/`context`/`page` triple. This is also where the `baseURL` export from `playwright.config.ts` actually gets consumed. |
-| **World** (`src/support/world.ts`) | Per-scenario state container — holds the live `page`/`context` so steps can share them |
-| **Hooks** (`src/support/hooks.ts`) | Browser lifecycle: fresh isolated context + page per scenario (via the fixture), auto-screenshot on failure |
-| **multiple-cucumber-html-reporter** | Turns the raw JSON Cucumber output into a browsable pass/fail dashboard |
+---
 
-**Note on `playwright.config.ts`:** it exists mainly to export the `baseURL` constant that the fixture reads. Its `projects` array (chromium/firefox/webkit), `testDir`, and reporter settings are Playwright Test concepts that this Cucumber-driven suite does not consult — don't assume multi-browser coverage exists just because the config file lists three browsers.
+# 1. Prerequisites
 
-## Folder structure
+Before setting up the project, install:
 
+| Software | Requirement |
+|---|---|
+| Node.js | 18+ |
+| npm | Comes with Node.js |
+| Git | Latest recommended |
+| VS Code | Recommended IDE |
+| GitHub access | Required to clone the repository |
+
+Verify the installations:
+
+```bash
+node --version
+npm --version
+git --version
 ```
+
+---
+
+# 2. Clone the Repository
+
+Clone the repository:
+
+```bash
+git clone https://github.com/surajkrkanogia/PlaywrightProject_Complete.git
+```
+
+Move into the project:
+
+```bash
+cd PlaywrightProject_Complete
+```
+
+Open the project in VS Code:
+
+```bash
+code .
+```
+
+---
+
+# 3. Install Project Dependencies
+
+From the project root:
+
+```bash
+npm install
+```
+
+This installs the dependencies defined in `package.json`, including:
+
+- Playwright
+- Cucumber.js
+- TypeScript
+- ts-node
+- HTML reporting packages
+- Supporting dependencies
+
+---
+
+# 4. Install Playwright Browser
+
+The framework currently uses **Chromium**.
+
+Install the required browser:
+
+```bash
+npm run install:browsers
+```
+
+This runs:
+
+```bash
+playwright install --with-deps chromium
+```
+
+---
+
+# 5. Verify the Setup
+
+Run the complete test suite:
+
+```bash
+npm test
+```
+
+If the setup is successful, Cucumber will discover and execute the feature files under:
+
+```text
+features/
+```
+
+The framework currently launches Chromium in headless mode.
+
+---
+
+# 6. Run Tests by Tag
+
+Tests can be executed using Cucumber tags.
+
+For example:
+
+```bash
+npm run test:tagged "@smoke"
+```
+
+Or:
+
+```bash
+npm run test:tagged "@regression"
+```
+
+Check the feature files for the tags currently used by the project.
+
+---
+
+# 7. Generate the HTML Report
+
+After test execution:
+
+```bash
+npm run report
+```
+
+Or run the tests and generate the report together:
+
+```bash
+npm run test:report
+```
+
+The report is generated under:
+
+```text
+reports/html-dashboard/index.html
+```
+
+The report provides information such as:
+
+- Scenario status
+- Step status
+- Execution duration
+- Failure information
+- Failure screenshots
+
+---
+
+# 8. Project Structure
+
+```text
 PlaywrightProject_Complete/
-├── AGENTS.md                          # Canonical project rules for all AI agents
+│
 ├── .github/
-│   ├── agents/                        # Custom Copilot agents scoped to this repo (see below)
+│   ├── agents/
 │   │   ├── playwright-test-planner.agent.md
 │   │   ├── playwright-test-generator.agent.md
 │   │   ├── playwright-test-healer.agent.md
 │   │   └── playwright-test-reviewer.agent.md
-│   ├── skills/                        # Agent Skills — narrow, on-demand how-to guides (see below)
-│   │   ├── playwright-framework/SKILL.md
-│   │   ├── page-object/SKILL.md
-│   │   ├── cucumber-bdd/SKILL.md
-│   │   └── test-healing/SKILL.md
-│   ├── copilot-instructions.md        # One-line pointer to AGENTS.md, kept for Copilot surfaces that don't read AGENTS.md
-│   └── workflows/                     # GitHub Actions (see CI section below)
+│   │
+│   ├── skills/
+│   │   ├── playwright-framework/
+│   │   ├── page-object/
+│   │   ├── cucumber-bdd/
+│   │   └── test-healing/
+│   │
+│   └── workflows/
+│
+├── .vscode/
+│   └── mcp.json
+│
 ├── features/
-│   └── practice-test-login.feature    # Gherkin scenarios (business-readable)
+│   └── *.feature
+│
 ├── src/
 │   ├── data/
-│   │   └── practice-test-users.json   # Test credentials, overridable via env vars
 │   ├── fixtures/
-│   │   └── base.ts                    # BrowserFixture: owns browser/context/page lifecycle
-│   ├── pages/                         # Page Object Model
-│   │   ├── PracticeTestLoginPage.ts
-│   │   └── PracticeTestLoggedInPage.ts
+│   ├── pages/
 │   ├── step-definitions/
-│   │   └── practice-test-login.steps.ts   # Glue between Gherkin and Playwright actions
 │   └── support/
-│       ├── world.ts                   # Custom Cucumber World (shared per-scenario state)
-│       ├── hooks.ts                   # Before/After lifecycle, failure screenshots
-│       └── generate-report.js         # Builds the HTML dashboard from JSON output
-├── cucumber.js                        # Cucumber config (paths, formatters)
-├── playwright.config.ts               # Exports `baseURL`; projects/testDir unused by this runner
-├── tsconfig.json
+│
+├── AGENTS.md
+├── cucumber.js
+├── playwright.config.ts
 ├── package.json
-└── reports/                           # Generated on run (git-ignored)
+└── tsconfig.json
 ```
 
-## Setup
+---
 
-Requires Node.js 18+ (CI currently runs on Node 24).
+# 9. How a Test Works
 
+A test follows this flow:
+
+```text
+Feature File
+     ↓
+Cucumber Step Definition
+     ↓
+Page Object
+     ↓
+Playwright
+     ↓
+Browser
 ```
+
+### Feature File
+
+Business-readable scenario:
+
+```gherkin
+Scenario: Successful login
+  Given I navigate to the login page
+  When I enter valid credentials
+  And I click the Submit button
+  Then I should be logged in successfully
+```
+
+### Step Definition
+
+Maps the Gherkin steps to executable TypeScript code.
+
+### Page Object
+
+Contains the locators and UI interactions for the page.
+
+### Playwright
+
+Interacts with the browser and performs browser-level assertions.
+
+---
+
+# 10. Page Object Guidelines
+
+Page Objects are located under:
+
+```text
+src/pages/
+```
+
+Follow these rules:
+
+- Pass the existing `page` instance to the Page Object.
+- Keep locators inside Page Objects.
+- Keep UI interactions inside Page Objects.
+- Keep assertions in step definitions.
+- Prefer Playwright semantic locators.
+- Reuse existing Page Objects where possible.
+
+Recommended locator priority:
+
+```text
+1. getByRole()
+2. getByLabel()
+3. getByPlaceholder()
+4. getByTestId()
+5. getByText()
+6. CSS/XPath only when justified
+```
+
+Avoid fixed waits such as:
+
+```typescript
+page.waitForTimeout(...)
+```
+
+Use Playwright's built-in waiting and web-first assertions instead.
+
+---
+
+# 11. Test Data
+
+Test data is maintained under:
+
+```text
+src/data/
+```
+
+For example:
+
+```text
+src/data/practice-test-users.json
+```
+
+Do not commit:
+
+- Production credentials
+- Passwords
+- API keys
+- Access tokens
+- Secrets
+- Sensitive environment information
+
+---
+
+# 12. Browser Lifecycle
+
+Browser lifecycle is managed centrally by the framework.
+
+Relevant files include:
+
+```text
+src/fixtures/base.ts
+src/support/world.ts
+src/support/hooks.ts
+```
+
+The framework creates the browser/context/page required for each scenario.
+
+This provides scenario isolation.
+
+**Do not create a separate browser lifecycle inside individual step definitions or Page Objects.**
+
+---
+
+# 13. Important Configuration Files
+
+## `cucumber.js`
+
+Controls Cucumber execution, including:
+
+- Feature files
+- Step definitions
+- Hooks
+- Report configuration
+
+## `playwright.config.ts`
+
+Provides the framework's Playwright configuration, including the `baseURL` consumed by the existing browser fixture.
+
+> The `projects` and `testDir` settings in this file are Playwright Test concepts. They do not make this project a Playwright Test-runner project.
+
+## `AGENTS.md`
+
+Contains repository-level development rules and instructions for AI-assisted development.
+
+Read this file before making framework-level changes.
+
+---
+
+# 14. AI-Assisted Development
+
+This repository includes an AI-assisted development layer to help engineers:
+
+- Plan test scenarios
+- Generate automated tests
+- Investigate failures
+- Review test changes
+
+The AI layer consists of:
+
+```text
+AI Agent
+    ↓
+Repository Rules / Skills
+    ↓
+MCP Tools
+    ↓
+Repository / Browser / GitHub
+    ↓
+Test Development
+```
+
+The important components are:
+
+```text
+Agents
+Skills
+MCP
+AGENTS.md
+```
+
+Each has a different responsibility.
+
+---
+
+# 15. AI Agents
+
+AI Agents are specialized assistants with a defined responsibility.
+
+The repository currently contains four agents:
+
+| Agent | Purpose |
+|---|---|
+| **Planner** | Creates a test implementation plan |
+| **Generator** | Generates Playwright TypeScript tests |
+| **Healer** | Investigates and fixes legitimate test failures |
+| **Reviewer** | Performs a read-only quality review |
+
+Agents are located under:
+
+```text
+.github/agents/
+```
+
+The agents are designed to work with the existing framework rather than introducing a separate test architecture.
+
+For example, the Generator should understand the existing:
+
+- Cucumber structure
+- Step definitions
+- Page Objects
+- Fixtures
+- Framework rules
+- Locator conventions
+
+before generating a test.
+
+---
+
+# 16. Skills
+
+Skills are reusable instructions that provide specialized knowledge to an AI Agent.
+
+Skills are located under:
+
+```text
+.github/skills/
+```
+
+Current skills include:
+
+```text
+.github/skills/
+├── playwright-framework/
+├── page-object/
+├── cucumber-bdd/
+└── test-healing/
+```
+
+Examples:
+
+### Page Object Skill
+
+Provides guidance on:
+
+- Page Object structure
+- Locators
+- Page interactions
+- Framework conventions
+
+### Cucumber BDD Skill
+
+Provides guidance on:
+
+- Feature files
+- Gherkin
+- Step definitions
+- Cucumber conventions
+
+### Playwright Framework Skill
+
+Provides guidance on the framework's Playwright architecture and conventions.
+
+### Test Healing Skill
+
+Provides guidance for investigating and resolving test failures without weakening the test.
+
+---
+
+# 17. Agent vs Skill
+
+A simple way to understand the difference:
+
+```text
+Agent = WHO performs the task
+
+Skill = HOW the task should be performed
+```
+
+For example:
+
+```text
+Generator Agent
+      ↓
+Uses Page Object Skill
+      ↓
+Uses Cucumber Skill
+      ↓
+Generates the test
+```
+
+The Agent is responsible for the overall task, while Skills provide reusable instructions for specific areas.
+
+---
+
+# 18. MCP
+
+**MCP stands for Model Context Protocol.**
+
+MCP provides a standardized way for an AI assistant or agent to interact with external tools and systems.
+
+In this project, MCP connects the AI workflow to tools such as:
+
+```text
+AI Agent
+    │
+    ├── Playwright MCP
+    │       └── Browser interaction
+    │
+    └── GitHub MCP
+            └── GitHub repository context
+```
+
+MCP is different from an AI Agent.
+
+The Agent decides **what needs to be done**.
+
+MCP provides tools that allow the Agent to **interact with external systems**.
+
+---
+
+# 19. Playwright MCP
+
+The project uses Playwright MCP for browser interaction.
+
+It allows the AI workflow to interact with a real browser environment.
+
+Conceptually:
+
+```text
+AI Agent
+   ↓
+Playwright MCP
+   ↓
+Browser
+   ↓
+Application
+```
+
+An agent can use browser interaction to investigate scenarios such as:
+
+```text
+Navigate
+   ↓
+Inspect page
+   ↓
+Find elements
+   ↓
+Click / Type
+   ↓
+Observe result
+   ↓
+Investigate behavior
+```
+
+This is particularly useful when generating or investigating UI tests.
+
+For example, during test investigation, the AI can:
+
+1. Navigate to the application.
+2. Inspect the page.
+3. Identify relevant elements.
+4. Perform an interaction.
+5. Observe the resulting page.
+6. Use the observed behavior as context for the investigation.
+
+This provides actual browser context instead of relying only on assumptions.
+
+---
+
+# 20. GitHub MCP
+
+The project also uses GitHub MCP.
+
+Configuration is maintained in:
+
+```text
+.vscode/mcp.json
+```
+
+The current GitHub MCP configuration enables read-only access to:
+
+```text
+context
+repos
+pull_requests
+issues
+```
+
+GitHub MCP can provide repository-related context such as:
+
+- Repository files
+- Repository information
+- Pull requests
+- Issues
+- Development context
+
+The current configuration is **read-only**.
+
+This means GitHub MCP is used to retrieve context rather than modify GitHub data.
+
+---
+
+# 21. Why MCP Is Useful
+
+Consider a failing automation test.
+
+Without external tools, an AI may work mainly from the error message and the context supplied to it:
+
+```text
+Test Failure
+     ↓
+AI reads error
+     ↓
+AI reasons from available context
+     ↓
+AI suggests a fix
+```
+
+With MCP:
+
+```text
+Test Failure
+     ↓
+AI Agent
+     ↓
+Reads repository rules
+     ↓
+Reads relevant code
+     ↓
+Uses Playwright MCP
+     ↓
+Investigates browser behavior
+     ↓
+Uses GitHub MCP when repository context is required
+     ↓
+Identifies root cause
+     ↓
+Proposes appropriate fix
+```
+
+The key idea is:
+
+> **MCP gives the AI access to tools and external context. It does not define the Agent's workflow.**
+
+---
+
+# 22. Agents + Skills + MCP Together
+
+The components work together.
+
+For example, consider the **Healer Agent**.
+
+```text
+Test Failure
+     ↓
+Healer Agent
+     ↓
+Reads AGENTS.md
+     ↓
+Uses Test-Healing Skill
+     ↓
+Reads relevant framework code
+     ↓
+Uses Playwright MCP
+     ↓
+Investigates browser behavior
+     ↓
+Uses GitHub MCP when repository context is required
+     ↓
+Identifies root cause
+     ↓
+Follows framework conventions
+     ↓
+Proposes / applies the appropriate fix
+```
+
+Each component has a different responsibility:
+
+| Component | Responsibility |
+|---|---|
+| **Agent** | Defines and performs the task |
+| **Skill** | Provides specialized instructions |
+| **MCP** | Provides access to external tools/context |
+| **AGENTS.md** | Defines repository-level rules |
+| **Playwright** | Performs browser automation |
+| **GitHub MCP** | Provides GitHub context |
+
+---
+
+# 23. MCP Configuration
+
+MCP servers are configured in:
+
+```text
+.vscode/mcp.json
+```
+
+The project currently contains:
+
+```text
+Playwright MCP
+GitHub MCP
+```
+
+A normal developer does **not** need MCP to execute the test suite.
+
+This command:
+
+```bash
+npm test
+```
+
+runs the Cucumber automation independently.
+
+MCP is primarily used for the **AI-assisted development workflow**.
+
+---
+
+# 24. Development Rules
+
+Before creating or modifying tests:
+
+1. Read `AGENTS.md`.
+2. Check whether a suitable Page Object already exists.
+3. Reuse existing step definitions where possible.
+4. Follow the existing locator strategy.
+5. Keep assertions meaningful and specific.
+6. Do not add fixed waits.
+7. Do not duplicate browser/context/page lifecycle.
+8. Do not introduce Playwright Test as the test runner.
+9. Do not commit credentials or secrets.
+10. Follow the existing Cucumber + Page Object architecture.
+
+Most importantly:
+
+> **Never weaken an assertion just to make a test pass.**
+
+A test should pass because the expected behavior actually occurred.
+
+---
+
+# 25. Common Commands
+
+| Command | Purpose |
+|---|---|
+| `npm install` | Install dependencies |
+| `npm run install:browsers` | Install Chromium |
+| `npm test` | Run all tests |
+| `npm run test:tagged "@smoke"` | Run tests by tag |
+| `npm run report` | Generate HTML report |
+| `npm run test:report` | Run tests and generate report |
+| `npm run build` | Compile TypeScript |
+
+---
+
+# 26. New Joiner Quick Setup
+
+If you are joining the project for the first time:
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/surajkrkanogia/PlaywrightProject_Complete.git
+
+# 2. Enter the project
+cd PlaywrightProject_Complete
+
+# 3. Install dependencies
 npm install
-npm run install:browsers     # downloads the Chromium binary Playwright needs
+
+# 4. Install Chromium
+npm run install:browsers
+
+# 5. Run the test suite
+npm test
+
+# 6. Generate the HTML report
+npm run report
 ```
 
-## Run the tests
+Then open:
 
-```
-npm test                     # runs everything headless, writes reports/cucumber-report.json + .html
-```
-
-Browsers launch headless — `src/support/hooks.ts` hardcodes `headless: true` when it creates the fixture for each scenario. There's currently no `HEADLESS` env var wired up to change that; if you need a headed run for debugging, edit the `headless` value in `hooks.ts` locally.
-
-Run only a subset by tag (e.g. just the smoke scenario):
-
-```
-npm run test:tagged "@smoke"
+```text
+reports/html-dashboard/index.html
 ```
 
-## Generate the report dashboard
+If the tests execute successfully and the report is generated, the basic local setup is complete.
 
+---
+
+# 27. First Things a New Joiner Should Read
+
+After setting up the project, read these in order:
+
+```text
+1. README.md
+      ↓
+2. AGENTS.md
+      ↓
+3. cucumber.js
+      ↓
+4. src/support/
+      ↓
+5. src/fixtures/
+      ↓
+6. src/pages/
+      ↓
+7. src/step-definitions/
+      ↓
+8. .github/skills/
+      ↓
+9. .github/agents/
+      ↓
+10. .vscode/mcp.json
 ```
-npm run report                # reads reports/cucumber-report.json, builds reports/html-dashboard/index.html
+
+This gives a new engineer an understanding of:
+
+- How tests are executed
+- How browser lifecycle is managed
+- How Page Objects work
+- How Cucumber steps are implemented
+- How AI Agents work
+- How Skills provide instructions
+- How MCP provides external tools
+
+---
+
+# 28. Before Raising a PR
+
+Before pushing changes:
+
+```bash
+npm test
+npm run build
+npm run report
 ```
 
-Or do both in one shot:
+Review:
 
+- Test results
+- HTML report
+- Failure screenshots
+- Changed files
+- Unnecessary framework changes
+- Credentials/secrets accidentally added
+
+For test changes, verify that the scenario validates the intended behavior and does not merely produce a passing result.
+
+---
+
+# 29. CI
+
+GitHub Actions workflows are located under:
+
+```text
+.github/workflows/
 ```
-npm run test:report
+
+The repository currently contains workflows for:
+
+- Playwright test execution
+- Copilot environment setup
+- CodeQL analysis
+
+Tests should pass locally before raising a PR.
+
+---
+
+# Quick Reference
+
+## Test Architecture
+
+```text
+Feature
+   ↓
+Step Definition
+   ↓
+Page Object
+   ↓
+Playwright
+   ↓
+Browser
 ```
 
-Open `reports/html-dashboard/index.html` in a browser. It shows pass/fail counts, duration per scenario, each Gherkin step with its status, and — for any failed scenario — the embedded failure screenshot (captured automatically by the `After` hook in `hooks.ts`).
+## AI Architecture
 
-## How a single scenario flows, end to end
+```text
+Agent
+   ↓
+Skills + AGENTS.md
+   ↓
+MCP Tools
+   ↓
+Repository / Browser / GitHub
+   ↓
+AI-assisted Test Development
+```
 
-1. Cucumber reads `features/practice-test-login.feature`, matches each line to a function in `practice-test-login.steps.ts` via the `{string}` / plain-text / regex patterns.
-2. `Before` (every scenario) asks `BrowserFixture` for a fresh, isolated `Browser` + `BrowserContext` + `Page` — this is what gives you test isolation without relaunching the browser each time.
-3. The step calls into `PracticeTestLoginPage` / `PracticeTestLoggedInPage`, which hold the actual selectors and Playwright calls.
-4. Assertions use Playwright's `expect` from `@playwright/test`, inside the step definitions — never inside the page objects.
-5. `After` (every scenario) screenshots on failure, attaches it to the report, and tears the fixture down.
-6. `generate-report.js` turns the raw JSON into the dashboard.
+## AI Components
 
-## CI
+```text
+Agent
+= WHO performs the task
 
-`.github/workflows/` already runs three workflows on GitHub Actions (`ubuntu-latest`):
-- **`playwright.yml`** — installs deps, installs Chromium, runs `npm run test:report` on every push/PR to `main`/`master`, uploads the report + videos as an artifact.
-- **`copilot-setup-steps.yml`** — the environment-bootstrap workflow Copilot coding agent runs before it works in this repo.
-- **`codeql-analysis.yml`** — weekly + per-PR static analysis.
+Skill
+= HOW the task should be performed
 
-## AI agents for this repo
+MCP
+= TOOLS / CONTEXT available to the AI
 
-`AGENTS.md` at the project root is the master rulebook: it states this is a Cucumber project, not a Playwright Test project, and lists what agents are forbidden from doing here (converting the suite to Playwright Test, weakening assertions, adding fixed waits, etc.). It's read automatically by Copilot Chat's repo-wide instructions and by Copilot coding agent, and explicitly by the four custom agents below.
+AGENTS.md
+= REPOSITORY RULES
+```
 
-`.github/copilot-instructions.md` still exists, but only as a one-line pointer to `AGENTS.md` — Copilot code review and some Copilot Chat surfaces don't read `AGENTS.md` yet, so the pointer keeps them from finding an empty rulebook. It is not a second copy of the rules; don't add to it directly.
+## New Joiner Setup
 
-Four custom agents in `.github/agents/` build on `AGENTS.md`, meant to be used in sequence:
+```text
+Clone
+  ↓
+npm install
+  ↓
+npm run install:browsers
+  ↓
+npm test
+  ↓
+npm run report
+  ↓
+Open HTML report
+```
 
-| Agent | Job | Writes to |
-| --- | --- | --- |
-| **Planner** | Explores the live app, drafts new Gherkin scenarios directly into `.feature` files, tagged `@draft` | `features/*.feature` only |
-| **Generator** | Implements a `@draft` scenario's step definitions (or writes a new scenario from scratch if asked directly), then removes `@draft` once it passes | `features/`, `src/step-definitions/`, `src/pages/` (with approval) |
-| **Healer** | Diagnoses and fixes a failing scenario without weakening it | The failing feature/step-definition pair (with approval for page objects) |
-| **Reviewer** | Read-only quality gate before merge; flags weak or unfalsifiable assertions, locator-priority violations, and scope creep into fixtures/config | Nothing — files a review report only |
-
-The Reviewer exists because of a real bug already in this repo: the tab-navigation check in `practice-test-login.steps.ts` resolves to `hasTabInUrl || (isNotLoginPage && currentUrl.length > 0)`, and the second half of that `||` is true for almost any URL — so the check barely tests anything despite looking like five real assertions (one per `Examples` row). It hasn't been fixed as part of this update; it's left as-is and flagged here so it's tracked rather than silently carried forward.
-
-## Skills for this repo
-
-Agent Skills are a distinct feature from the custom agents above: a skill is a narrow, single-purpose how-to guide that Copilot loads on its own when it decides one is relevant to the current prompt, rather than something you explicitly summon by name. They live in `.github/skills/<name>/SKILL.md` and work across Copilot cloud agent, Copilot code review, Copilot CLI, and VS Code agent mode.
-
-`AGENTS.md` holds the rules that apply to nearly every task in this repo; skills hold the more detailed "how do I actually do X here" content that only needs loading when that specific task comes up. A skill shouldn't restate `AGENTS.md`'s rules — it should assume them and go one level more concrete.
-
-| Skill | Covers |
-| --- | --- |
-| **`playwright-framework`** | How the `BrowserFixture`/`CustomWorld`/hooks lifecycle actually works, and exactly what `playwright.config.ts` does and doesn't control in this Cucumber-driven setup |
-| **`page-object`** | The Page Object contract used by `PracticeTestLoginPage`/`PracticeTestLoggedInPage`, and the real locator-priority order in use |
-| **`cucumber-bdd`** | How `features/practice-test-login.feature` and its step definitions are structured — tagging, `Background`, `Scenario Outline`, and the credential-loading pattern |
-| **`test-healing`** | How to classify a failing scenario before touching code, and the rule against assertions that can't fail — using the tab-navigation bug above as the worked example |
-
-**How the agents actually use these skills, precisely:** there is no frontmatter field on either side that links a specific agent to a specific skill — `.agent.md` frontmatter has no `skills:` property, and `SKILL.md` frontmatter has no field naming which agents should load it (confirmed against GitHub's published schema for both). GitHub's docs describe skills as something Copilot decides to load automatically based on matching your prompt against each skill's `description`, and that's documented for Copilot cloud agent, Copilot CLI, Copilot code review, and VS Code agent mode generally — but nothing in GitHub's docs confirms, one way or the other, whether that same automatic matching also runs *underneath* an active custom-agent persona, so don't assume it does. To make the link real rather than hopeful, the Generator and Planner agent files now explicitly tell the agent to go read the relevant `SKILL.md` at the point it's needed (e.g. before touching a page object) — that's a plain file-read instruction those agents can act on with their existing tools, not automatic skill injection.
-
-## What's deliberately left out (next steps once this feels solid)
-
-- **`HEADLESS` env var** — `hooks.ts` hardcodes headless mode; wiring it to an env var is a small, un-done change.
-- **Environment/config layer** (`.env`, multiple environments) — `baseURL` is a single hardcoded constant in `playwright.config.ts`; extract it once you have more than one target environment.
-- **Parallel execution** — Cucumber supports `--parallel <n>`; not enabled here because debugging a beginner framework is easier single-threaded first.
-- **The tab-navigation assertion above** — needs a real fix (an exact URL substring or heading per tab) rather than the current near-tautology.
+The framework is now ready for development.
