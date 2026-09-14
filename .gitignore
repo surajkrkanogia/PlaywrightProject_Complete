@@ -1,17 +1,21 @@
 # Dependencies
 node_modules/
 
-# Environment files
+# Environment files / secrets
 .env
 .env.*
+!.env.example
 
-# Test artifacts
+# Playwright / test artifacts
 playwright-report/
-test-results/videos/
 test-results/
 reports/
 html-dashboard/
 coverage/
+
+# Screenshots and videos generated during test execution
+test-results/screenshots/
+test-results/videos/
 
 # Logs
 *.log
@@ -25,6 +29,8 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Local Playwright MCP state
 .playwright-mcp/
 
 # Misc generated files
