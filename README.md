@@ -22,7 +22,7 @@ Target app: [practicetestautomation.com](https://practicetestautomation.com/prac
 ## Folder structure
 
 ```
-pw-cucumber-e2e/
+PlaywrightProject_Complete/
 ├── AGENTS.md                          # Canonical project rules for all AI agents
 ├── .github/
 │   ├── agents/                        # Custom Copilot agents scoped to this repo (see below)

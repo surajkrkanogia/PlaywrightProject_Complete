@@ -19,6 +19,7 @@ tools:
   - browser_press_key
   - browser_hover
   - browser_tabs
+  - github/*
 model: 'claude-haiku-4-5'
 ---
 
@@ -73,6 +74,7 @@ A "passing" scenario that no longer catches the bug it was designed to catch is 
 - Modify `src/data/*.json` test data to make a scenario pass
 - Delete a scenario
 - Add try/catch to swallow assertion failures
+- Modify GitHub issues, pull requests, branches, or repository content through MCP
 
 ## Diagnostic workflow
 
@@ -98,6 +100,33 @@ A "passing" scenario that no longer catches the bug it was designed to catch is 
 - Read `browser_console_messages` — any JavaScript errors?
 - Read `browser_network_requests` — any 4xx or 5xx responses?
 - If the app is broken, the scenario SHOULD fail. Report the bug — do not "heal" the test.
+
+### Step 3A — Use GitHub as supporting evidence
+
+When the failure could be caused by a recent application or test-code change, use the GitHub MCP server to inspect repository context.
+
+Use GitHub MCP to:
+
+- inspect recent commits relevant to the failing feature
+- inspect pull requests that changed the affected area
+- inspect changed files in relevant pull requests
+- inspect repository files when additional repository context is required
+- inspect related issues when the failure may correspond to a known defect
+
+Use GitHub evidence to support the failure classification; do not treat a matching commit or PR as proof of causality by itself.
+
+For example:
+
+1. Playwright MCP shows that the expected `Login` button is no longer present.
+2. The current DOM contains a `Sign in` button.
+3. GitHub MCP shows a recent PR that changed the login UI.
+4. The evidence supports classification A — locator drift.
+5. Change the locator minimally.
+6. Run the scenario twice.
+
+If GitHub history does not explain the failure, continue investigating the live application, console, network, and test code.
+
+GitHub MCP is read-only in this workflow. Do not create, modify, merge, or comment on GitHub issues or pull requests.
 
 ### Step 4 — Apply the fix (only for categories A, B, C, or F)
 
@@ -127,6 +156,7 @@ After every healing session, produce this report:
     - DOM snapshot: <what you saw>
     - Console errors: <yes/no + details>
     - Network errors: <yes/no + details>
+    - GitHub evidence: <relevant commit/PR/issue, or "none found">
 
     ### Fix applied
     <Exact diff — before and after>

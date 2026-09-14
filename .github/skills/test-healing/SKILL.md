@@ -25,6 +25,30 @@ Only categories A, B, C, and F warrant editing test code. For D and E, the scena
 - Failed scenarios additionally get a screenshot written to `test-results/screenshots/` (see the `playwright-framework` skill for the exact naming and a caveat about the directory-creation script).
 - If you have live browser tooling available, reproduce the scenario against `baseURL` (`https://practicetestautomation.com`, from `playwright.config.ts`) and compare the current DOM to what the step/page object expects, plus check for console errors or failed network requests before assuming it's a locator problem.
 
+## GitHub repository evidence
+
+When GitHub MCP is available, use it as an additional source of diagnostic evidence.
+
+For failures involving possible locator drift, UI changes, test changes, or repository regressions:
+
+1. Inspect the current application state using the available browser tooling.
+2. Inspect relevant repository history using GitHub MCP when appropriate.
+3. Look for recent commits or pull requests affecting the failing feature.
+4. Correlate the repository change with the observed browser/test behavior.
+5. Do not treat temporal proximity alone as proof that the GitHub change caused the failure.
+
+Useful GitHub evidence includes:
+
+- relevant commits
+- pull requests
+- changed files
+- repository file contents
+- related issues
+
+GitHub MCP should normally be used read-only during test healing. It must never be used to make a failing test appear healthy by changing repository or GitHub state.
+
+GitHub evidence is supporting evidence, not automatic proof of root cause. A recent commit touching the same area does not by itself establish that the commit caused the test failure.
+
 ## The rule: never let an assertion pass for the wrong reason
 
 A "passing" scenario that no longer catches the bug it was written for is worse than a failing one — a failing scenario is visible in the report; a quietly-weakened one isn't.
@@ -49,3 +73,5 @@ For tabs that stay on-site, assert the specific expected URL segment for that ta
 - Don't modify `src/fixtures/base.ts`, `playwright.config.ts`, `src/support/world.ts`, or `src/support/hooks.ts` to chase a fix for one scenario — if a fix seems to require touching those, it's a bigger change than "healing one scenario," and needs a human decision first.
 - Don't increase a timeout, add `page.waitForTimeout`, or comment out a scenario/`Examples` row to make output green.
 - Don't change a page object without checking whether other scenarios rely on the locator you're about to touch.
+- Don't modify GitHub issues, pull requests, branches, or repository content through MCP during healing.
+- Use GitHub history as supporting evidence only; never assume a recent commit is the root cause without corroborating test or browser evidence.
